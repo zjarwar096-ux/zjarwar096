@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User preferences and KING AI assistant settings",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "themeMode": { "type": "string", "enum": ["DARK", "LIGHT", "SYSTEM"] },
+        "preferredLanguage": { "type": "string", "enum": ["AUTO", "ENGLISH", "URDU", "ROMAN_URDU"] },
+        "voiceFeedbackEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "themeMode", "preferredLanguage", "voiceFeedbackEnabled", "createdAt", "updatedAt"]
+    },
+    "ContentPost": {
+      "title": "ContentPost",
+      "description": "Creator reels, AI video scripts, caption packs, and scheduled social posts",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID" },
+        "title": { "type": "string" },
+        "caption": { "type": "string" },
+        "hashtags": { "type": "array", "description": "Up to 30 hashtags" },
+        "platform": { "type": "string", "enum": ["INSTAGRAM", "TIKTOK", "YOUTUBE_SHORTS", "FACEBOOK"] },
+        "contentType": { "type": "string", "enum": ["REEL", "VIDEO_SCRIPT", "POST", "CAPTION_PACK"] },
+        "status": { "type": "string", "enum": ["DRAFT", "SCHEDULED", "PUBLISHED"] },
+        "scheduledAtMillis": { "type": "integer" },
+        "mediaUri": { "type": "string" },
+        "scriptNotes": { "type": "string" },
+        "viewsCount": { "type": "integer" },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "title", "caption", "hashtags", "platform", "contentType", "status", "scheduledAtMillis", "mediaUri", "scriptNotes", "viewsCount", "likesCount", "commentsCount", "createdAt", "updatedAt"]
+    },
+    "AudienceComment": {
+      "title": "AudienceComment",
+      "description": "Social audience comment managed with AI-assisted replies",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "platform": { "type": "string", "enum": ["INSTAGRAM", "TIKTOK", "YOUTUBE_SHORTS", "FACEBOOK"] },
+        "postTitle": { "type": "string" },
+        "commentText": { "type": "string" },
+        "replyText": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "REPLIED", "ARCHIVED"] },
+        "sentiment": { "type": "string", "enum": ["POSITIVE", "QUESTION", "NEUTRAL", "URGENT"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "authorName", "authorHandle", "platform", "postTitle", "commentText", "replyText", "status", "sentiment", "createdAt", "updatedAt"]
+    },
+    "AutomationRule": {
+      "title": "AutomationRule",
+      "description": "Creator workflow automation rule",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "triggerType": { "type": "string", "enum": ["NEW_COMMENT", "DM_KEYWORD", "SCHEDULE_REMINDER", "AUTO_HASHTAG", "DAILY_DIGEST"] },
+        "actionDescription": { "type": "string" },
+        "keywordFilter": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "runCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "name", "triggerType", "actionDescription", "keywordFilter", "enabled", "runCount", "createdAt", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Recent KING AI assistant activity feed entry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "detail": { "type": "string" },
+        "category": { "type": "string", "enum": ["VOICE", "REEL", "VIDEO", "CAPTION", "SCHEDULE", "COMMENT", "ANALYTICS", "AUTOMATION"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "title", "detail", "category", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user KING AI profile and settings"
+    },
+    "/users/{userId}/posts/{postId}": {
+      "schema": { "$ref": "#/entities/ContentPost" },
+      "description": "User reels, video scripts, caption packs, and scheduled posts"
+    },
+    "/users/{userId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/AudienceComment" },
+      "description": "User social comments and AI replies"
+    },
+    "/users/{userId}/automations/{automationId}": {
+      "schema": { "$ref": "#/entities/AutomationRule" },
+      "description": "User social media automation rules"
+    },
+    "/users/{userId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "User recent KING AI activity logs"
+    }
+  }
+}

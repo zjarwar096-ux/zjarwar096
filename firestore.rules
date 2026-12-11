@@ -1,0 +1,180 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidPlatform(val) {
+      return val in ['INSTAGRAM', 'TIKTOK', 'YOUTUBE_SHORTS', 'FACEBOOK'];
+    }
+
+    // --- ENTITY VALIDATION HELPERS ---
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['userId', 'displayName', 'themeMode', 'preferredLanguage', 'voiceFeedbackEnabled', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'displayName', 'themeMode', 'preferredLanguage', 'voiceFeedbackEnabled', 'createdAt', 'updatedAt']) &&
+             data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.themeMode is string && data.themeMode in ['DARK', 'LIGHT', 'SYSTEM'] &&
+             data.preferredLanguage is string && data.preferredLanguage in ['AUTO', 'ENGLISH', 'URDU', 'ROMAN_URDU'] &&
+             data.voiceFeedbackEnabled is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidContentPost(data, userId) {
+      return data.keys().hasAll(['userId', 'title', 'caption', 'hashtags', 'platform', 'contentType', 'status', 'scheduledAtMillis', 'mediaUri', 'scriptNotes', 'viewsCount', 'likesCount', 'commentsCount', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'title', 'caption', 'hashtags', 'platform', 'contentType', 'status', 'scheduledAtMillis', 'mediaUri', 'scriptNotes', 'viewsCount', 'likesCount', 'commentsCount', 'createdAt', 'updatedAt']) &&
+             data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 150 &&
+             data.caption is string && data.caption.size() <= 2200 &&
+             data.hashtags is list && data.hashtags.size() <= 30 &&
+             (data.hashtags.size() == 0 || data.hashtags[0] is string) &&
+             data.platform is string && isValidPlatform(data.platform) &&
+             data.contentType is string && data.contentType in ['REEL', 'VIDEO_SCRIPT', 'POST', 'CAPTION_PACK'] &&
+             data.status is string && data.status in ['DRAFT', 'SCHEDULED', 'PUBLISHED'] &&
+             data.scheduledAtMillis is int && data.scheduledAtMillis >= 0 &&
+             data.mediaUri is string && data.mediaUri.size() <= 1000 &&
+             data.scriptNotes is string && data.scriptNotes.size() <= 5000 &&
+             data.viewsCount is int && data.viewsCount >= 0 && data.viewsCount <= 1000000000 &&
+             data.likesCount is int && data.likesCount >= 0 && data.likesCount <= 1000000000 &&
+             data.commentsCount is int && data.commentsCount >= 0 && data.commentsCount <= 1000000000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAudienceComment(data, userId) {
+      return data.keys().hasAll(['userId', 'authorName', 'authorHandle', 'platform', 'postTitle', 'commentText', 'replyText', 'status', 'sentiment', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'authorName', 'authorHandle', 'platform', 'postTitle', 'commentText', 'replyText', 'status', 'sentiment', 'createdAt', 'updatedAt']) &&
+             data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+             data.authorHandle is string && data.authorHandle.size() >= 1 && data.authorHandle.size() <= 60 &&
+             data.platform is string && isValidPlatform(data.platform) &&
+             data.postTitle is string && data.postTitle.size() >= 1 && data.postTitle.size() <= 150 &&
+             data.commentText is string && data.commentText.size() >= 1 && data.commentText.size() <= 1000 &&
+             data.replyText is string && data.replyText.size() <= 1000 &&
+             data.status is string && data.status in ['PENDING', 'REPLIED', 'ARCHIVED'] &&
+             data.sentiment is string && data.sentiment in ['POSITIVE', 'QUESTION', 'NEUTRAL', 'URGENT'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAutomationRule(data, userId) {
+      return data.keys().hasAll(['userId', 'name', 'triggerType', 'actionDescription', 'keywordFilter', 'enabled', 'runCount', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'name', 'triggerType', 'actionDescription', 'keywordFilter', 'enabled', 'runCount', 'createdAt', 'updatedAt']) &&
+             data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.triggerType is string && data.triggerType in ['NEW_COMMENT', 'DM_KEYWORD', 'SCHEDULE_REMINDER', 'AUTO_HASHTAG', 'DAILY_DIGEST'] &&
+             data.actionDescription is string && data.actionDescription.size() >= 1 && data.actionDescription.size() <= 400 &&
+             data.keywordFilter is string && data.keywordFilter.size() <= 100 &&
+             data.enabled is bool &&
+             data.runCount is int && data.runCount >= 0 && data.runCount <= 1000000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidActivityLog(data, userId) {
+      return data.keys().hasAll(['userId', 'title', 'detail', 'category', 'createdAt']) &&
+             data.keys().hasOnly(['userId', 'title', 'detail', 'category', 'createdAt']) &&
+             data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.detail is string && data.detail.size() >= 1 && data.detail.size() <= 300 &&
+             data.category is string && data.category in ['VOICE', 'REEL', 'VIDEO', 'CAPTION', 'SCHEDULE', 'COMMENT', 'ANALYTICS', 'AUTOMATION'] &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // --- COLLECTIONS ---
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'themeMode', 'preferredLanguage', 'voiceFeedbackEnabled', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /posts/{postId} {
+        allow get: if isOwner(userId) && isValidId(postId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(postId) && isValidContentPost(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(postId) &&
+                         isValidContentPost(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'caption', 'hashtags', 'platform', 'contentType', 'status', 'scheduledAtMillis', 'mediaUri', 'scriptNotes', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['viewsCount', 'likesCount', 'commentsCount', 'updatedAt'])
+                         );
+        allow delete: if isOwner(userId) && isValidId(postId);
+      }
+
+      match /comments/{commentId} {
+        allow get: if isOwner(userId) && isValidId(commentId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(commentId) && isValidAudienceComment(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(commentId) &&
+                         isValidAudienceComment(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['replyText', 'status', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['sentiment', 'updatedAt'])
+                         );
+        allow delete: if isOwner(userId) && isValidId(commentId);
+      }
+
+      match /automations/{automationId} {
+        allow get: if isOwner(userId) && isValidId(automationId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(automationId) && isValidAutomationRule(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(automationId) &&
+                         isValidAutomationRule(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['runCount', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['name', 'triggerType', 'actionDescription', 'keywordFilter', 'enabled', 'updatedAt'])
+                         );
+        allow delete: if isOwner(userId) && isValidId(automationId);
+      }
+
+      match /activities/{activityId} {
+        allow get: if isOwner(userId) && isValidId(activityId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(activityId) && isValidActivityLog(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(activityId);
+      }
+    }
+  }
+}

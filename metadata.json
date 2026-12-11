@@ -1,0 +1,6 @@
+{
+  "name": "King AI",
+  "description": "Futuristic AI personal assistant with English, Urdu, and Roman Urdu voice commands and social media creator management tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

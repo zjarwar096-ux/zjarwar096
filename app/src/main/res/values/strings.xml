@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">King AI</string>
+    <string name="brand_wordmark">KING AI</string>
+    <string name="assistant_greeting">Hello! I\'m Jarwar AI. How can I help you today?</string>
+    <string name="status_online_ready">Online • Ready</string>
+    <string name="status_listening">Listening…</string>
+    <string name="status_processing">Processing…</string>
+    <string name="status_speaking">Speaking…</string>
+    <string name="mic_on_label">Mic Active</string>
+    <string name="mic_off_label">Tap to Speak</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="command_input_hint">Ask KING AI in English, Urdu, or Roman Urdu…</string>
+    <string name="quick_actions_title">Quick Actions</string>
+    <string name="recent_activity_title">Recent Activity</string>
+    <string name="action_reel_upload">Reel Upload</string>
+    <string name="action_ai_video">AI Video Creator</string>
+    <string name="action_ai_captions">AI Captions &amp; Hashtags</string>
+    <string name="action_schedule_posts">Schedule Posts</string>
+    <string name="action_analytics">Analytics Reports</string>
+    <string name="action_comments">Comment Manager</string>
+    <string name="action_library">Content Library</string>
+    <string name="action_automation">Automation Tools</string>
+    <string name="cd_king_avatar">King AI assistant holographic avatar</string>
+    <string name="cd_voice_mic">Toggle voice command microphone</string>
+    <string name="cd_send_command">Send text command</string>
+    <string name="cd_toggle_theme">Switch dark and light appearance</string>
+    <string name="cd_navigate_back">Navigate back</string>
+    <string name="cd_sign_out">Sign out of King AI</string>
+</resources>
